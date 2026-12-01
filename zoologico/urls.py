@@ -21,7 +21,7 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('zoologico', views.inicio, name='home'),
+    path('zoologico/', views.inicio, name='home'),
     path('zoologico/', include('cuidador_app.urls')),
     path('zoologico/', include('animal_app.urls')),
     path('zoologico/', include('zoologico_app.urls')),
