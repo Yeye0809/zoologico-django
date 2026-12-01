@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZooMascotas · Cuidadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde-selva: #163425;
+    --verde-medio: #23543c;
+    --dorado: #d9a441;
+    --dorado-suave: #f0d9a8;
+    --arena: #f3ecd9;
+    --tinta: #17201a;
+    --crema: #fbf7ec;
+    --rojo: #b5482f;
+    --linea: #e2d5b5;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  body{
+    font-family:'Work Sans', sans-serif;
+    background:var(--crema);
+    color:var(--tinta);
+    line-height:1.5;
+  }
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    color:var(--verde-selva);
+  }
+
+  a{ text-decoration:none; color:inherit; }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:var(--verde-selva);
+    border-bottom:3px solid var(--dorado);
+  }
+
+  .nav-wrap{
+    max-width:1180px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 28px;
+  }
+
+  .logo{ display:flex; align-items:center; gap:10px; }
+  .logo-mark{ width:38px; height:38px; flex-shrink:0; }
+  .logo-text{
+    font-family:'Fraunces', serif;
+    font-size:1.4rem;
+    font-weight:700;
+    color:var(--crema);
+  }
+  .logo-text span{ color:var(--dorado); }
+
+  nav ul{ list-style:none; display:flex; gap:6px; }
+
+  nav a{
+    color:var(--arena);
+    font-size:0.98rem;
+    font-weight:500;
+    padding:9px 16px;
+    border-radius:7px;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  nav a:hover, nav a:focus-visible{ background:var(--verde-medio); color:var(--dorado-suave); outline:none; }
+  nav a.active{ background:var(--dorado); color:var(--verde-selva); }
+
+  .nav-toggle{ display:none; }
+
+  /* ---------- PAGE HEADER ---------- */
+  .page-head{
+    background:linear-gradient(180deg, var(--verde-selva) 0%, var(--verde-medio) 100%);
+    padding:46px 28px;
+  }
+  .page-head-inner{ max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:18px; }
+  .page-head-icon{
+    width:56px; height:56px;
+    background:var(--dorado);
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .page-head-icon svg{ width:30px; height:30px; }
+  .page-head h1{ color:var(--crema); font-size:clamp(1.8rem, 3vw, 2.4rem); }
+  .page-head p{ color:var(--dorado-suave); margin-top:4px; font-size:1rem; }
+
+  /* ---------- MAIN ---------- */
+  main{ max-width:1180px; margin:0 auto; padding:44px 28px 80px; display:flex; flex-direction:column; gap:32px; }
+
+  .panel{
+    background:var(--arena);
+    border:1px solid var(--linea);
+    border-radius:14px;
+    padding:28px;
+  }
+
+  .panel-title{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:10px; }
+  .panel-title h2{ font-size:1.3rem; }
+  .form-mode{
+    font-size:0.85rem;
+    font-weight:600;
+    color:var(--verde-medio);
+    background:#e5dcbf;
+    padding:6px 12px;
+    border-radius:20px;
+  }
+  .form-mode.editing{ background:var(--dorado); color:var(--verde-selva); }
+
+  /* form */
+  .campos{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:18px 20px;
+  }
+
+  .campo{ display:flex; flex-direction:column; gap:6px; }
+  .campo label{ font-size:0.88rem; font-weight:600; color:var(--verde-selva); }
+  .campo .req{ color:var(--rojo); }
+
+  .campo input, .campo select{
+    font-family:'Work Sans', sans-serif;
+    font-size:0.96rem;
+    padding:11px 13px;
+    border-radius:8px;
+    border:1.5px solid var(--linea);
+    background:var(--crema);
+    color:var(--tinta);
+    transition:border-color 0.15s ease;
+  }
+  .campo input:focus, .campo select:focus{
+    outline:none;
+    border-color:var(--dorado);
+  }
+  .campo small.error{
+    color:var(--rojo);
+    font-size:0.8rem;
+    min-height:1em;
+  }
+
+  .acciones-form{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:24px;
+  }
+
+  button{
+    font-family:'Work Sans', sans-serif;
+    font-size:0.95rem;
+    font-weight:600;
+    padding:12px 22px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    transition:filter 0.15s ease, transform 0.1s ease;
+  }
+  button:active{ transform:translateY(1px); }
+
+  .btn-registrar{ background:var(--dorado); color:var(--verde-selva); }
+  .btn-actualizar{ background:var(--verde-medio); color:var(--crema); }
+  .btn-listar{ background:transparent; color:var(--verde-selva); border:1.5px solid var(--verde-selva); }
+  .btn-limpiar{ background:transparent; color:var(--rojo); border:1.5px solid var(--rojo); }
+  button:hover{ filter:brightness(1.08); }
+  button:disabled{ opacity:0.45; cursor:not-allowed; filter:none; }
+
+  /* search */
+  .buscar-row{
+    display:flex;
+    gap:12px;
+    align-items:flex-end;
+    flex-wrap:wrap;
+  }
+  .buscar-row .campo{ flex:1; min-width:220px; }
+  .btn-buscar{ background:var(--verde-selva); color:var(--crema); }
+
+  /* table */
+  .tabla-wrap{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; min-width:760px; }
+  thead th{
+    text-align:left;
+    font-size:0.82rem;
+    letter-spacing:0.02em;
+    color:var(--verde-selva);
+    background:#e5dcbf;
+    padding:12px 14px;
+    border-bottom:2px solid var(--dorado);
+  }
+  tbody td{
+    padding:13px 14px;
+    border-bottom:1px solid var(--linea);
+    font-size:0.94rem;
+  }
+  tbody tr:hover{ background:#f3e9cd; }
+  .genero-pill{
+    font-size:0.8rem;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:20px;
+    display:inline-block;
+  }
+  .genero-pill.masculino{ background:#dceee6; color:#1c5f45; }
+  .genero-pill.femenino{ background:#f6dfe3; color:#9c3b52; }
+
+  .fila-acciones{ display:flex; gap:8px; }
+  .mini-btn{
+    padding:7px 12px;
+    font-size:0.82rem;
+    border-radius:6px;
+  }
+  .mini-btn.editar{ background:var(--dorado-suave); color:var(--verde-selva); }
+  .mini-btn.eliminar{ background:transparent; color:var(--rojo); border:1px solid var(--rojo); }
+
+  .vacio{
+    text-align:center;
+    padding:40px 20px;
+    color:#6b7a70;
+    font-size:0.95rem;
+  }
+
+  .resultado-info{
+    font-size:0.88rem;
+    color:#4b5a4f;
+    margin-top:14px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:26px;
+    right:26px;
+    background:var(--verde-selva);
+    color:var(--crema);
+    padding:14px 20px;
+    border-radius:10px;
+    border-left:4px solid var(--dorado);
+    font-size:0.92rem;
+    box-shadow:0 14px 30px -12px rgba(0,0,0,0.4);
+    transform:translateY(20px);
+    opacity:0;
+    pointer-events:none;
+    transition:transform 0.2s ease, opacity 0.2s ease;
+    z-index:200;
+  }
+  .toast.show{ transform:translateY(0); opacity:1; }
+  .toast.error{ border-left-color:var(--rojo); }
+
+  footer{
+    background:var(--tinta);
+    color:#9fada2;
+    text-align:center;
+    padding:26px;
+    font-size:0.88rem;
+  }
+  footer span{ color:var(--dorado-suave); }
+
+  @media (max-width:860px){
+    .campos{ grid-template-columns:repeat(2, 1fr); }
+  }
+  @media (max-width:640px){
+    nav ul{ display:none; flex-direction:column; width:100%; }
+    nav ul.open{ display:flex; }
+    .nav-wrap{ flex-wrap:wrap; }
+    .nav-toggle{ display:block; background:none; border:none; color:var(--crema); font-size:1.5rem; cursor:pointer; }
+    .campos{ grid-template-columns:1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <a class="logo" href="{% url 'home'%}" aria-label="ZooMascotas, inicio">
+      <svg class="logo-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" stroke="#d9a441" stroke-width="2"/>
+        <path d="M14 30c0-6 4.5-11 10-11s10 5 10 11" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="18" cy="16" r="3.4" stroke="#d9a441" stroke-width="2"/>
+        <circle cx="30" cy="16" r="3.4" stroke="#d9a441" stroke-width="2"/>
+        <circle cx="24" cy="24" r="2.6" fill="#d9a441"/>
+      </svg>
+      <span class="logo-text">Zoo<span>Mascotas</span></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav>
+      <ul id="navList">
+        <li><a href="cuidadores.html" class="active">Cuidador</a></li>
+        <li><a href="index.html#animal">Animal</a></li>
+        <li><a href="index.html#zoologico">Zoológico</a></li>
+        <li><a href="index.html#transferencias">Transferencias</a></li>
+        <li><a href="index.html#reportes">Reportes</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="page-head-inner">
+    <div class="page-head-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="8" r="3.4" stroke="#163425" stroke-width="1.8"/>
+        <path d="M5 20c0-4 3.2-6.5 7-6.5s7 2.5 7 6.5" stroke="#163425" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Cuidadores</h1>
+      <p>Registra, actualiza y consulta al equipo responsable del bienestar animal.</p>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- FORMULARIO -->
+  <section class="panel">
+    <div class="panel-title">
+      <h2 id="tituloForm">Registrar cuidador</h2>
+      <span class="form-mode" id="modoForm">Nuevo registro</span>
+    </div>
+
+    <form id="formCuidador" novalidate>
+      <div class="campos">
+        <div class="campo">
+          <label for="cc">Cédula (CC) <span class="req">*</span></label>
+          <input type="text" id="cc" inputmode="numeric" placeholder="Ej. 1032456789" autocomplete="off">
+          <small class="error" id="err-cc"></small>
+        </div>
+        <div class="campo">
+          <label for="nombre">Nombre <span class="req">*</span></label>
+          <input type="text" id="nombre" placeholder="Ej. Camila" autocomplete="off">
+          <small class="error" id="err-nombre"></small>
+        </div>
+        <div class="campo">
+          <label for="apellido">Apellido <span class="req">*</span></label>
+          <input type="text" id="apellido" placeholder="Ej. Restrepo" autocomplete="off">
+          <small class="error" id="err-apellido"></small>
+        </div>
+        <div class="campo">
+          <label for="genero">Género <span class="req">*</span></label>
+          <select id="genero">
+            <option value="">Selecciona…</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Femenino">Femenino</option>
+          </select>
+          <small class="error" id="err-genero"></small>
+        </div>
+        <div class="campo">
+          <label for="telefono">Teléfono <span class="req">*</span></label>
+          <input type="text" id="telefono" inputmode="tel" placeholder="Ej. 3001234567" autocomplete="off">
+          <small class="error" id="err-telefono"></small>
+        </div>
+        <div class="campo">
+          <label for="email">Email <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="Ej. camila@zoomascotas.com" autocomplete="off">
+          <small class="error" id="err-email"></small>
+        </div>
+      </div>
+
+      <div class="acciones-form">
+        <button type="button" class="btn-registrar" id="btnRegistrar">Registrar</button>
+        <button type="button" class="btn-actualizar" id="btnActualizar" disabled>Actualizar</button>
+        <button type="button" class="btn-listar" id="btnListar">Listar</button>
+        <button type="button" class="btn-limpiar" id="btnLimpiar">Limpiar formulario</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- BUSQUEDA -->
+  <section class="panel">
+    <div class="panel-title"><h2>Buscar por cédula</h2></div>
+    <div class="buscar-row">
+      <div class="campo">
+        <label for="buscarCC">Cédula a buscar</label>
+        <input type="text" id="buscarCC" inputmode="numeric" placeholder="Ingresa la cédula…">
+      </div>
+      <button type="button" class="btn-buscar" id="btnBuscar">Buscar</button>
+      <button type="button" class="btn-listar" id="btnLimpiarBusqueda">Ver todos</button>
+    </div>
+    <p class="resultado-info" id="infoResultado"></p>
+  </section>
+
+  <!-- TABLA -->
+  <section class="panel">
+    <div class="panel-title">
+      <h2>Cuidadores registrados</h2>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CC</th>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Género</th>
+            <th>Teléfono</th>
+            <th>Email</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+      <div class="vacio" id="estadoVacio">Aún no hay cuidadores registrados. Usa el formulario de arriba para agregar el primero.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 <span>ZooMascotas</span> · Sistema interno de gestión del zoológico
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---------- estado en memoria ----------
+  let cuidadores = [];
+  let cedulaEnEdicion = null;
+  let filtroCC = null;
+
+  // ---------- referencias ----------
+  const campos = {
+    cc: document.getElementById('cc'),
+    nombre: document.getElementById('nombre'),
+    apellido: document.getElementById('apellido'),
+    genero: document.getElementById('genero'),
+    telefono: document.getElementById('telefono'),
+    email: document.getElementById('email'),
+  };
+  const errores = {
+    cc: document.getElementById('err-cc'),
+    nombre: document.getElementById('err-nombre'),
+    apellido: document.getElementById('err-apellido'),
+    genero: document.getElementById('err-genero'),
+    telefono: document.getElementById('err-telefono'),
+    email: document.getElementById('err-email'),
+  };
+
+  const btnRegistrar = document.getElementById('btnRegistrar');
+  const btnActualizar = document.getElementById('btnActualizar');
+  const btnListar = document.getElementById('btnListar');
+  const btnLimpiar = document.getElementById('btnLimpiar');
+  const btnBuscar = document.getElementById('btnBuscar');
+  const btnLimpiarBusqueda = document.getElementById('btnLimpiarBusqueda');
+  const buscarCC = document.getElementById('buscarCC');
+  const infoResultado = document.getElementById('infoResultado');
+  const cuerpoTabla = document.getElementById('cuerpoTabla');
+  const estadoVacio = document.getElementById('estadoVacio');
+  const tituloForm = document.getElementById('tituloForm');
+  const modoForm = document.getElementById('modoForm');
+  const toast = document.getElementById('toast');
+
+  // ---------- utilidades ----------
+  function mostrarToast(mensaje, esError){
+    toast.textContent = mensaje;
+    toast.classList.toggle('error', !!esError);
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function limpiarErrores(){
+    Object.values(errores).forEach(e => e.textContent = '');
+  }
+
+  function validarFormulario(){
+    limpiarErrores();
+    let valido = true;
+    const valores = {
+      cc: campos.cc.value.trim(),
+      nombre: campos.nombre.value.trim(),
+      apellido: campos.apellido.value.trim(),
+      genero: campos.genero.value,
+      telefono: campos.telefono.value.trim(),
+      email: campos.email.value.trim(),
+    };
+
+    if(!/^\d{5,15}$/.test(valores.cc)){
+      errores.cc.textContent = 'La cédula debe tener solo números (5 a 15 dígitos).';
+      valido = false;
+    }
+    if(valores.nombre.length < 2){
+      errores.nombre.textContent = 'Ingresa un nombre válido.';
+      valido = false;
+    }
+    if(valores.apellido.length < 2){
+      errores.apellido.textContent = 'Ingresa un apellido válido.';
+      valido = false;
+    }
+    if(!valores.genero){
+      errores.genero.textContent = 'Selecciona un género.';
+      valido = false;
+    }
+    if(!/^\d{7,15}$/.test(valores.telefono)){
+      errores.telefono.textContent = 'Ingresa un teléfono válido (solo números).';
+      valido = false;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valores.email)){
+      errores.email.textContent = 'Ingresa un correo electrónico válido.';
+      valido = false;
+    }
+
+    return valido ? valores : null;
+  }
+
+  function limpiarFormulario(){
+    Object.values(campos).forEach(c => c.value = '');
+    limpiarErrores();
+    cedulaEnEdicion = null;
+    btnActualizar.disabled = true;
+    tituloForm.textContent = 'Registrar cuidador';
+    modoForm.textContent = 'Nuevo registro';
+    modoForm.classList.remove('editing');
+    campos.cc.disabled = false;
+  }
+
+  function generoClase(genero){
+    return genero === 'Masculino' ? 'masculino' : 'femenino';
+  }
+
+  function renderTabla(lista){
+    cuerpoTabla.innerHTML = '';
+    if(lista.length === 0){
+      estadoVacio.style.display = 'block';
+      estadoVacio.textContent = filtroCC
+        ? 'No se encontró ningún cuidador con esa cédula.'
+        : 'Aún no hay cuidadores registrados. Usa el formulario de arriba para agregar el primero.';
+      return;
+    }
+    estadoVacio.style.display = 'none';
+
+    lista.forEach(c => {
+      const fila = document.createElement('tr');
+      fila.innerHTML = `
+        <td>${c.cc}</td>
+        <td>${c.nombre}</td>
+        <td>${c.apellido}</td>
+        <td><span class="genero-pill ${generoClase(c.genero)}">${c.genero}</span></td>
+        <td>${c.telefono}</td>
+        <td>${c.email}</td>
+        <td>
+          <div class="fila-acciones">
+            <button type="button" class="mini-btn editar" data-cc="${c.cc}">Editar</button>
+            <button type="button" class="mini-btn eliminar" data-cc="${c.cc}">Eliminar</button>
+          </div>
+        </td>
+      `;
+      cuerpoTabla.appendChild(fila);
+    });
+  }
+
+  function listarTodos(){
+    filtroCC = null;
+    infoResultado.textContent = cuidadores.length
+      ? `Mostrando ${cuidadores.length} cuidador(es) registrado(s).`
+      : '';
+    buscarCC.value = '';
+    renderTabla(cuidadores);
+  }
+
+  // ---------- acciones principales ----------
+  btnRegistrar.addEventListener('click', () => {
+    const datos = validarFormulario();
+    if(!datos) return;
+
+    if(cuidadores.some(c => c.cc === datos.cc)){
+      errores.cc.textContent = 'Ya existe un cuidador con esta cédula. Usa "Actualizar" en su lugar.';
+      mostrarToast('Esa cédula ya está registrada.', true);
+      return;
+    }
+
+    cuidadores.push(datos);
+    mostrarToast(`Cuidador ${datos.nombre} ${datos.apellido} registrado correctamente.`);
+    limpiarFormulario();
+    listarTodos();
+  });
+
+  btnActualizar.addEventListener('click', () => {
+    if(!cedulaEnEdicion) return;
+    const datos = validarFormulario();
+    if(!datos) return;
+
+    const idx = cuidadores.findIndex(c => c.cc === cedulaEnEdicion);
+    if(idx === -1){
+      mostrarToast('No se encontró el registro a actualizar.', true);
+      return;
+    }
+    // la cédula no se edita, se mantiene la original
+    datos.cc = cedulaEnEdicion;
+    cuidadores[idx] = datos;
+    mostrarToast(`Datos de ${datos.nombre} ${datos.apellido} actualizados.`);
+    limpiarFormulario();
+    listarTodos();
+  });
+
+  btnListar.addEventListener('click', listarTodos);
+
+  btnLimpiar.addEventListener('click', limpiarFormulario);
+
+  btnBuscar.addEventListener('click', () => {
+    const cc = buscarCC.value.trim();
+    if(!/^\d+$/.test(cc)){
+      mostrarToast('Ingresa una cédula válida para buscar.', true);
+      return;
+    }
+    filtroCC = cc;
+    const encontrado = cuidadores.filter(c => c.cc === cc);
+    infoResultado.textContent = encontrado.length
+      ? `Se encontró 1 cuidador con la cédula ${cc}.`
+      : `No se encontró ningún cuidador con la cédula ${cc}.`;
+    renderTabla(encontrado);
+  });
+
+  btnLimpiarBusqueda.addEventListener('click', listarTodos);
+
+  buscarCC.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); btnBuscar.click(); }
+  });
+
+  // editar / eliminar desde la tabla
+  cuerpoTabla.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    const cc = btn.dataset.cc;
+    const cuidador = cuidadores.find(c => c.cc === cc);
+    if(!cuidador) return;
+
+    if(btn.classList.contains('editar')){
+      campos.cc.value = cuidador.cc;
+      campos.nombre.value = cuidador.nombre;
+      campos.apellido.value = cuidador.apellido;
+      campos.genero.value = cuidador.genero;
+      campos.telefono.value = cuidador.telefono;
+      campos.email.value = cuidador.email;
+      campos.cc.disabled = true;
+
+      cedulaEnEdicion = cc;
+      btnActualizar.disabled = false;
+      tituloForm.textContent = `Editando a ${cuidador.nombre} ${cuidador.apellido}`;
+      modoForm.textContent = 'Modo edición';
+      modoForm.classList.add('editing');
+      window.scrollTo({ top: document.querySelector('.panel').offsetTop - 90, behavior: 'smooth' });
+    }
+
+    if(btn.classList.contains('eliminar')){
+      cuidadores = cuidadores.filter(c => c.cc !== cc);
+      mostrarToast(`Cuidador ${cuidador.nombre} ${cuidador.apellido} eliminado.`);
+      if(cedulaEnEdicion === cc) limpiarFormulario();
+      filtroCC ? btnBuscar.click() : listarTodos();
+    }
+  });
+
+  // ---------- menú móvil ----------
+  const navToggle = document.getElementById('navToggle');
+  const navList = document.getElementById('navList');
+  navToggle.addEventListener('click', () => {
+    const open = navList.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+  });
+
+  // estado inicial
+  renderTabla(cuidadores);
+</script>
+
+</body>
+</html>
